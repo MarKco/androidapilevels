@@ -1,57 +1,129 @@
 package it.marcozanetti.androidapilevels.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
-import it.marcozanetti.androidapilevels.apilevelslist.model.SingleAPILevel
-import it.marcozanetti.androidapilevels.apilevelslist.viewmodel.ApiLevelsViewModel
-import it.marcozanetti.androidapilevels.apilevelslist.viewmodel.ApiLevelsViewModelFactory
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import it.marcozanetti.androidapilevels.R
+import it.marcozanetti.androidapilevels.apilevelslist.model.SingleAPILevel
+import it.marcozanetti.androidapilevels.apilevelslist.viewmodel.StatusFilter
+import it.marcozanetti.androidapilevels.ui.theme.AndroidAPILevelsTheme
+
+/** Test tag of the list; used by the baseline profile / benchmark journeys. */
+const val API_LIST_TAG = "api_list"
 
 @Composable
 fun ApiLevelsListScreen(
-    apiViewModel: ApiLevelsViewModel = viewModel(factory = ApiLevelsViewModelFactory()),
+    items: List<SingleAPILevel>,
+    statusFilter: StatusFilter,
+    onStatusFilterChange: (StatusFilter) -> Unit,
     modifier: Modifier = Modifier,
     currentApiLevel: Int = -1,
+    listState: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
     onItemClick: (SingleAPILevel) -> Unit = {}
 ) {
-    val uiState by apiViewModel.uiState.collectAsState()
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize(),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = contentPadding.calculateTopPadding() + 4.dp,
+            bottom = contentPadding.calculateBottomPadding() + 24.dp
+        )
     ) {
-        items(uiState.items, key = { it.apiLevelStart }) { item ->
+        item(key = "filters", contentType = "filters") {
+            StatusFilterRow(selected = statusFilter, onSelected = onStatusFilterChange)
+        }
+        if (items.isEmpty()) {
+            item(key = "empty", contentType = "empty") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp, vertical = 64.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.no_results),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+        items(items, key = { it.apiLevelStart }, contentType = { "api_level" }) { item ->
             val isCurrent = item.apiLevelStart % 1 == 0f && item.apiLevelStart.toInt() == currentApiLevel
-            ApiLevelItem(item = item, onClick = { onItemClick(item) }, isCurrentLevel = isCurrent)
+            ApiLevelItem(
+                item = item,
+                onClick = { onItemClick(item) },
+                isCurrentLevel = isCurrent,
+                modifier = Modifier.animateItem()
+            )
         }
     }
 }
 
-@Preview(showBackground = true, name = "ApiLevelsListScreen Preview")
 @Composable
-fun ApiLevelsListScreenPreview() {
+private fun StatusFilterRow(selected: StatusFilter, onSelected: (StatusFilter) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        StatusFilter.entries.forEach { filter ->
+            FilterChip(
+                selected = filter == selected,
+                onClick = { onSelected(filter) },
+                modifier = Modifier.testTag("filter_${filter.name.lowercase()}"),
+                label = {
+                    Text(
+                        text = stringResource(
+                            id = when (filter) {
+                                StatusFilter.ALL -> R.string.filter_all
+                                StatusFilter.SUPPORTED -> R.string.filter_supported
+                                StatusFilter.UNSUPPORTED -> R.string.filter_unsupported
+                            }
+                        )
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "ApiLevelsListScreen")
+@Composable
+private fun ApiLevelsListScreenPreview() {
     val items = listOf(
-        SingleAPILevel("Pie", "9.0", "August 6, 2018", true, 28f, 28f, 0),
+        SingleAPILevel("Pie", "9", "August 6, 2018", true, 28f, 28f, 0),
         SingleAPILevel("Oreo", "8.0", "August 21, 2017", false, 26f, 26f, 0),
         SingleAPILevel("Nougat", "7.0", "August 22, 2016", false, 24f, 24f, 0)
     )
-    Surface(color = MaterialTheme.colors.background) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 12.dp)
-        ) {
-            items(items, key = { it.apiLevelStart }) { item ->
-                ApiLevelItem(item = item, onClick = {})
-            }
-        }
+    AndroidAPILevelsTheme(dynamicColor = false) {
+        ApiLevelsListScreen(
+            items = items,
+            statusFilter = StatusFilter.ALL,
+            onStatusFilterChange = {},
+            currentApiLevel = 26
+        )
     }
 }

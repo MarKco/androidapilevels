@@ -2,31 +2,63 @@ package it.marcozanetti.androidapilevels.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light Theme Colors
-val LightPrimary = Color(0xFF6366F1)          // Indigo vibrant
-val LightPrimaryVariant = Color(0xFF4F46E5)  // Indigo scuro
-val LightSecondary = Color(0xFF10B981)       // Emerald
-val LightSecondaryVariant = Color(0xFF059669) // Emerald scuro
-val LightTertiary = Color(0xFFF59E0B)        // Amber
-val LightBackground = Color(0xFFFAFAFA)      // Quasi bianco
-val LightSurface = Color(0xFFFFFFFF)         // Bianco puro
-val LightError = Color(0xFFEF4444)           // Rosso
-val LightOnPrimary = Color(0xFFFFFFFF)       // Bianco
-val LightOnSecondary = Color(0xFFFFFFFF)     // Bianco
-val LightOnBackground = Color(0xFF1F2937)   // Grigio scuro
-val LightOnSurface = Color(0xFF1F2937)       // Grigio scuro
+// Brand palette: indigo (primary), emerald (secondary), amber (tertiary).
+// Used as fallback when dynamic color (Android 12+) is unavailable or disabled.
 
-// Dark Theme Colors
-val DarkPrimary = Color(0xFF818CF8)          // Indigo chiaro
-val DarkPrimaryVariant = Color(0xFF6366F1)  // Indigo
-val DarkSecondary = Color(0xFF34D399)       // Emerald chiaro
-val DarkSecondaryVariant = Color(0xFF10B981) // Emerald
-val DarkTertiary = Color(0xFFFBBF24)        // Amber chiaro
-val DarkBackground = Color(0xFF0F172A)      // Nero blu scuro
-val DarkSurface = Color(0xFF1E293B)         // Grigio blu scuro
-val DarkError = Color(0xFFF87171)           // Rosso chiaro
-val DarkOnPrimary = Color(0xFF1F2937)       // Grigio scuro
-val DarkOnSecondary = Color(0xFF1F2937)     // Grigio scuro
-val DarkOnBackground = Color(0xFFF1F5F9)   // Bianco quasi puro
-val DarkOnSurface = Color(0xFFE2E8F0)       // Grigio molto chiaro
+// Light
+val LightPrimary = Color(0xFF4F46E5)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFE0E7FF)
+val LightOnPrimaryContainer = Color(0xFF1E1B6B)
+val LightSecondary = Color(0xFF047857)
+val LightOnSecondary = Color(0xFFFFFFFF)
+val LightSecondaryContainer = Color(0xFFD1FAE5)
+val LightOnSecondaryContainer = Color(0xFF064E3B)
+val LightTertiary = Color(0xFFB45309)
+val LightOnTertiary = Color(0xFFFFFFFF)
+val LightTertiaryContainer = Color(0xFFFEF3C7)
+val LightOnTertiaryContainer = Color(0xFF78350F)
+val LightBackground = Color(0xFFF8F9FD)
+val LightOnBackground = Color(0xFF1B1B25)
+val LightSurface = Color(0xFFF8F9FD)
+val LightOnSurface = Color(0xFF1B1B25)
+val LightSurfaceVariant = Color(0xFFE3E4F1)
+val LightOnSurfaceVariant = Color(0xFF454654)
+val LightOutline = Color(0xFF767688)
+val LightOutlineVariant = Color(0xFFC6C6D8)
+val LightError = Color(0xFFBA1A1A)
+val LightOnError = Color(0xFFFFFFFF)
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceContainerLow = Color(0xFFF1F2FA)
+val LightSurfaceContainer = Color(0xFFEBECF6)
+val LightSurfaceContainerHigh = Color(0xFFE5E6F0)
+val LightSurfaceContainerHighest = Color(0xFFDFE0EA)
 
+// Dark
+val DarkPrimary = Color(0xFFA5B4FC)
+val DarkOnPrimary = Color(0xFF1E1B4B)
+val DarkPrimaryContainer = Color(0xFF3730A3)
+val DarkOnPrimaryContainer = Color(0xFFE0E7FF)
+val DarkSecondary = Color(0xFF6EE7B7)
+val DarkOnSecondary = Color(0xFF022C22)
+val DarkSecondaryContainer = Color(0xFF065F46)
+val DarkOnSecondaryContainer = Color(0xFFD1FAE5)
+val DarkTertiary = Color(0xFFFCD34D)
+val DarkOnTertiary = Color(0xFF451A03)
+val DarkTertiaryContainer = Color(0xFF78350F)
+val DarkOnTertiaryContainer = Color(0xFFFEF3C7)
+val DarkBackground = Color(0xFF0F1220)
+val DarkOnBackground = Color(0xFFE4E5F2)
+val DarkSurface = Color(0xFF0F1220)
+val DarkOnSurface = Color(0xFFE4E5F2)
+val DarkSurfaceVariant = Color(0xFF454654)
+val DarkOnSurfaceVariant = Color(0xFFC6C6D8)
+val DarkOutline = Color(0xFF90909F)
+val DarkOutlineVariant = Color(0xFF454654)
+val DarkError = Color(0xFFFFB4AB)
+val DarkOnError = Color(0xFF690005)
+val DarkSurfaceContainerLowest = Color(0xFF0A0D19)
+val DarkSurfaceContainerLow = Color(0xFF171A29)
+val DarkSurfaceContainer = Color(0xFF1B1E2D)
+val DarkSurfaceContainerHigh = Color(0xFF262939)
+val DarkSurfaceContainerHighest = Color(0xFF313444)

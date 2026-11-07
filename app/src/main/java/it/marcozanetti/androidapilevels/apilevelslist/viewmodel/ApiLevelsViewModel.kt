@@ -12,13 +12,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Status filter applied on top of the text search. */
+enum class StatusFilter { ALL, SUPPORTED, UNSUPPORTED }
+
 /**
  * UI state for the API levels screen.
  */
 data class ApiLevelsUiState(
     val isLoading: Boolean = true,
     val items: List<SingleAPILevel> = DefaultDataProvider.data,
-    val hasNetworkError: Boolean = false
+    val hasNetworkError: Boolean = false,
+    val statusFilter: StatusFilter = StatusFilter.ALL
 )
 
 /**
@@ -33,6 +37,7 @@ class ApiLevelsViewModel @JvmOverloads constructor(
     private val _uiState = MutableStateFlow(ApiLevelsUiState())
     val uiState: StateFlow<ApiLevelsUiState> = _uiState.asStateFlow()
     private var allItems: List<SingleAPILevel> = DefaultDataProvider.data
+    private var query: String = ""
 
     init {
         if (repository != null) {
@@ -67,14 +72,14 @@ class ApiLevelsViewModel @JvmOverloads constructor(
                         webDataMap[defaultItem.apiLevelStart] ?: defaultItem
                     }
                     allItems = mergedList
-                    _uiState.update { it.copy(isLoading = false, items = mergedList) }
+                    _uiState.update { it.copy(isLoading = false, items = applyFilters(mergedList, query, it.statusFilter)) }
                 }
             } catch (e: Exception) {
                 allItems = DefaultDataProvider.data
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        items = DefaultDataProvider.data,
+                        items = applyFilters(DefaultDataProvider.data, query, it.statusFilter),
                         hasNetworkError = true
                     )
                 }
@@ -82,25 +87,41 @@ class ApiLevelsViewModel @JvmOverloads constructor(
         }
     }
 
-    /** Resets the list to the full unfiltered result. */
+    /** Clears the text search; the status filter is kept. */
     fun resetData() {
-        _uiState.update { it.copy(items = allItems) }
+        query = ""
+        _uiState.update { it.copy(items = applyFilters(allItems, query, it.statusFilter)) }
     }
 
     /** Filters the list by [query] across all fields of SingleAPILevel. */
     fun filterData(query: String) {
-        val filtered = if (query.isBlank()) {
-            allItems
-        } else {
-            allItems.filter {
-                it.versionNumber.contains(query, ignoreCase = true) ||
-                    it.codeName.contains(query, ignoreCase = true) ||
-                    it.releaseDate.contains(query, ignoreCase = true) ||
-                    it.apiLevelStart.toString().contains(query, ignoreCase = true) ||
-                    it.apiLevelEnd.toString().contains(query, ignoreCase = true) ||
-                    (it.apiName?.contains(query, ignoreCase = true) ?: false)
-            }
-        }
-        _uiState.update { it.copy(items = filtered) }
+        this.query = query
+        _uiState.update { it.copy(items = applyFilters(allItems, query, it.statusFilter)) }
     }
+
+    /** Filters the list by support status, combined with the current text search. */
+    fun setStatusFilter(filter: StatusFilter) {
+        _uiState.update { it.copy(statusFilter = filter, items = applyFilters(allItems, query, filter)) }
+    }
+
+    private fun applyFilters(
+        source: List<SingleAPILevel>,
+        query: String,
+        status: StatusFilter
+    ): List<SingleAPILevel> = source.filter { item ->
+        val statusOk = when (status) {
+            StatusFilter.ALL -> true
+            StatusFilter.SUPPORTED -> item.supported
+            StatusFilter.UNSUPPORTED -> !item.supported
+        }
+        statusOk && (query.isBlank() || item.matches(query))
+    }
+
+    private fun SingleAPILevel.matches(query: String): Boolean =
+        versionNumber.contains(query, ignoreCase = true) ||
+            codeName.contains(query, ignoreCase = true) ||
+            releaseDate.contains(query, ignoreCase = true) ||
+            apiLevelStart.toString().contains(query, ignoreCase = true) ||
+            apiLevelEnd.toString().contains(query, ignoreCase = true) ||
+            (apiName?.contains(query, ignoreCase = true) ?: false)
 }

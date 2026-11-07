@@ -25,4 +25,5 @@
     
     <color name="status_bar_dark_theme">#0F172A</color>
     <color name="action_bar_dark_theme">#1E293B</color>
+    <color name="window_background">#0F1220</color>
 </resources>

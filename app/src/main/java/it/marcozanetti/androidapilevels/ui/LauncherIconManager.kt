@@ -16,9 +16,6 @@ object LauncherIconManager {
     private const val DEFAULT_ALIAS = ".ui.MainActivityDefaultAlias"
 
     private val supportedAliases = linkedMapOf(
-        23 to ".ui.MainActivityApi23Alias",
-        24 to ".ui.MainActivityApi24Alias",
-        25 to ".ui.MainActivityApi25Alias",
         26 to ".ui.MainActivityApi26Alias",
         27 to ".ui.MainActivityApi27Alias",
         28 to ".ui.MainActivityApi28Alias",

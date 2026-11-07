@@ -23,39 +23,6 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".ui.MainActivityApi23Alias"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_launcher_api_23"
-            android:targetActivity=".ui.MainActivityCompose">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".ui.MainActivityApi24Alias"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_launcher_api_24"
-            android:targetActivity=".ui.MainActivityCompose">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".ui.MainActivityApi25Alias"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_launcher_api_25"
-            android:targetActivity=".ui.MainActivityCompose">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
             android:name=".ui.MainActivityApi26Alias"
             android:enabled="false"
             android:exported="true"
