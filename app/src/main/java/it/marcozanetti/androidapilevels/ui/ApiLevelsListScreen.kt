@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,23 +39,29 @@ fun ApiLevelsListScreen(
     onStatusFilterChange: (StatusFilter) -> Unit,
     modifier: Modifier = Modifier,
     currentApiLevel: Int = -1,
-    listState: LazyListState = rememberLazyListState(),
+    listState: LazyGridState = rememberLazyGridState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
     onItemClick: (SingleAPILevel) -> Unit = {}
 ) {
-    LazyColumn(
+    // One column on phones, two or more on tablets / unfolded foldables.
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 320.dp),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
             top = contentPadding.calculateTopPadding() + 4.dp,
             bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        ),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item(key = "filters", contentType = "filters") {
+        item(key = "filters", span = { GridItemSpan(maxLineSpan) }, contentType = "filters") {
             StatusFilterRow(selected = statusFilter, onSelected = onStatusFilterChange)
         }
         if (items.isEmpty()) {
-            item(key = "empty", contentType = "empty") {
+            item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -86,7 +94,7 @@ private fun StatusFilterRow(selected: StatusFilter, onSelected: (StatusFilter) -
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StatusFilter.entries.forEach { filter ->

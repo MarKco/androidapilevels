@@ -57,7 +57,6 @@ fun ApiLevelItem(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
             .testTag("api_item")
     ) {
         Row(
@@ -179,7 +178,7 @@ fun SingleAPILevel.displayName(): String =
 @Composable
 private fun ApiLevelItemPreview() {
     AndroidAPILevelsTheme(dynamicColor = false) {
-        Column {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ApiLevelItem(
                 item = SingleAPILevel("Pie", "9", "August 6, 2018", true, 28f, 28f, 0),
                 onClick = {},
