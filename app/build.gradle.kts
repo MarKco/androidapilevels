@@ -24,8 +24,8 @@ android {
         applicationId = "it.marcozanetti.androidapilevels"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "18"
+        versionCode = 19
+        versionName = "18.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
