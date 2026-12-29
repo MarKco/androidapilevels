@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "it.marcozanetti.androidapilevels.baselineprofile"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         minSdk = 28

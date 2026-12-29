@@ -18,7 +18,7 @@ val hasSigning = listOf(
 
 android {
     namespace = "it.marcozanetti.androidapilevels"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "it.marcozanetti.androidapilevels"
