@@ -1,10 +1,13 @@
 package it.marcozanetti.androidapilevels.apilevelslist.model
 
-/**
- * Generic repository in order to retrieve the list of API levels.
- * Should a Database be implemented we'd just need to change the
- * implementation of the repository
- */
+/** Where the list of API levels comes from. */
 interface APILevelsRepository {
+    /** The list as last read from the web, null when there is none yet. */
+    suspend fun getCachedLevels(): List<SingleAPILevel>?
+
+    /** True when the cached list is recent enough not to ask the web again. */
+    suspend fun isCacheFresh(): Boolean
+
+    /** Reads the list from the web. Throws when it can't. */
     suspend fun getAPILevelsCompose(): List<SingleAPILevel>
 }

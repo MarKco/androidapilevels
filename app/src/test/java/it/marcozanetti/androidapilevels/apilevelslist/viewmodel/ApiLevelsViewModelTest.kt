@@ -50,4 +50,14 @@ class ApiLevelsViewModelTest {
         val items = viewModel.uiState.value.items
         assertEquals(DefaultDataProvider.data.size, items.size)
     }
+
+    @Test
+    fun mergeLevels_keepsLevelsOnlyTheWebKnows() {
+        val new = SingleAPILevel("Android18", "18", "", true, 38f, 38f)
+        val pie = SingleAPILevel("Pie", "9.0", "from the web", false, 28f, 28f)
+        val merged = ApiLevelsViewModel.mergeLevels(DefaultDataProvider.data, listOf(pie, new))
+        assertEquals(new, merged.first())
+        assertEquals(pie, merged.single { it.apiLevelStart == 28f })
+        assertEquals(DefaultDataProvider.data.size + 1, merged.size)
+    }
 }

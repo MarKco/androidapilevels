@@ -6,6 +6,7 @@ import it.marcozanetti.androidapilevels.apilevelslist.model.DefaultDataProvider
 import it.marcozanetti.androidapilevels.apilevelslist.model.APILevelsRepository
 import it.marcozanetti.androidapilevels.apilevelslist.model.APILevelsRepositoryImpl
 import it.marcozanetti.androidapilevels.apilevelslist.model.SingleAPILevel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,10 +46,12 @@ class ApiLevelsViewModel @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Named factory method for tests, using a static list of data.
-     */
     companion object {
+        /** The local list, with what the web says of each level, plus the levels only the web knows; newest first. */
+        internal fun mergeLevels(defaults: List<SingleAPILevel>, web: List<SingleAPILevel>): List<SingleAPILevel> =
+            (defaults + web).associateBy { it.apiLevelStart }.values.sortedByDescending { it.apiLevelStart }
+
+        /** Named factory method for tests, using a static list of data. */
         fun createForTest(testData: List<SingleAPILevel>): ApiLevelsViewModel {
             return ApiLevelsViewModel(null).apply {
                 this.allItems = testData
@@ -58,33 +61,33 @@ class ApiLevelsViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Fetches data from the network. Falls back to local default data on error.
+     * Shows the list saved last time, then asks the web for a new one when that is missing or a day old.
+     * An error is reported only when there is nothing saved: offline, the saved list is as good as it gets.
      */
     fun retrieveApiLevelData() {
         viewModelScope.launch {
+            val source = repository ?: return@launch
             _uiState.update { it.copy(isLoading = true, hasNetworkError = false) }
+            val cached = source.getCachedLevels()
+            if (cached != null) show(cached)
+            if (cached != null && source.isCacheFresh()) {
+                _uiState.update { it.copy(isLoading = false) }
+                return@launch
+            }
             try {
-                val data = repository?.getAPILevelsCompose()
-                data?.let { webData ->
-                    // Merge web data with DefaultDataProvider.data
-                    val webDataMap = webData.associateBy { it.apiLevelStart }
-                    val mergedList = DefaultDataProvider.data.map { defaultItem ->
-                        webDataMap[defaultItem.apiLevelStart] ?: defaultItem
-                    }
-                    allItems = mergedList
-                    _uiState.update { it.copy(isLoading = false, items = applyFilters(mergedList, query, it.statusFilter)) }
-                }
+                show(source.getAPILevelsCompose())
+                _uiState.update { it.copy(isLoading = false) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                allItems = DefaultDataProvider.data
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        items = applyFilters(DefaultDataProvider.data, query, it.statusFilter),
-                        hasNetworkError = true
-                    )
-                }
+                _uiState.update { it.copy(isLoading = false, hasNetworkError = cached == null) }
             }
         }
+    }
+
+    private fun show(web: List<SingleAPILevel>) {
+        allItems = mergeLevels(DefaultDataProvider.data, web)
+        _uiState.update { it.copy(items = applyFilters(allItems, query, it.statusFilter)) }
     }
 
     /** Clears the text search; the status filter is kept. */

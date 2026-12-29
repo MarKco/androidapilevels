@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -77,7 +78,7 @@ class MainActivityCompose : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun MainScreen() {
-    val apiViewModel: ApiLevelsViewModel = viewModel(factory = ApiLevelsViewModelFactory())
+    val apiViewModel: ApiLevelsViewModel = viewModel(factory = ApiLevelsViewModelFactory(LocalContext.current.filesDir))
     val uiState by apiViewModel.uiState.collectAsStateWithLifecycle()
     var isSearching by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }

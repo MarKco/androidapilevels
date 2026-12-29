@@ -7,7 +7,7 @@ import org.jsoup.Jsoup
 import retrofit2.Retrofit
 import retrofit2.converter.scalars.ScalarsConverterFactory
 
-class APILevelsRepositoryImpl : APILevelsRepository {
+class APILevelsRepositoryImpl(private val cache: ApiLevelsCache? = null) : APILevelsRepository {
 
     companion object {
         private const val WEBSERVICE_BASE_URL =
@@ -22,6 +22,12 @@ class APILevelsRepositoryImpl : APILevelsRepository {
                 .create(ApiService::class.java)
         }
     }
+
+    override suspend fun getCachedLevels(): List<SingleAPILevel>? = withContext(Dispatchers.IO) {
+        cache?.read()?.let { mergeWithDefaultData(it, DefaultDataProvider.data) }
+    }
+
+    override suspend fun isCacheFresh(): Boolean = withContext(Dispatchers.IO) { cache?.isFresh() == true }
 
     /**
      * Fetches the API levels from the web page, merges them with local defaults
@@ -58,20 +64,22 @@ class APILevelsRepositoryImpl : APILevelsRepository {
 
         check(retrievedApiLevels.isNotEmpty()) { "No API levels found in page — HTML structure may have changed" }
 
+        cache?.write(retrievedApiLevels)
         mergeWithDefaultData(retrievedApiLevels, DefaultDataProvider.data)
     }
 
     /**
      * Enriches the network list with release dates, logos and support flags
-     * from local defaults. Uses a Map for O(n+m) complexity.
+     * from local defaults: by API level, or by version for the levels the defaults don't have.
      */
     private fun mergeWithDefaultData(
         retrieved: List<SingleAPILevel>,
         defaults: List<SingleAPILevel>
     ): List<SingleAPILevel> {
+        val defaultsByLevel = defaults.associateBy { it.apiLevelStart }
         val defaultsByVersion = defaults.associateBy { it.versionNumber }
         return retrieved.map { item ->
-            val match = defaultsByVersion[item.versionNumber]
+            val match = defaultsByLevel[item.apiLevelStart] ?: defaultsByVersion[item.versionNumber]
             if (match != null) {
                 item.copy(
                     releaseDate = match.releaseDate,
